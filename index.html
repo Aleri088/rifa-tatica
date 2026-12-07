@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rifa Kit Tático</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0f120d; --card:#181d15; --card2:#20271c; --line:#2e3828;
+  --olive:#6b7f3a; --olive2:#8aa34a; --sand:#c9b98a; --txt:#e8eadf; --mut:#9aa38c;
+  --red:#c0392b; --amber:#d4a017; --ok:#3fa34d;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:Inter,system-ui,sans-serif;line-height:1.45;padding-bottom:90px}
+.stencil{font-family:"Black Ops One",Impact,sans-serif;letter-spacing:.5px}
+header{background:linear-gradient(90deg,#141a10,#1f2918);border-bottom:2px solid var(--olive);position:sticky;top:0;z-index:20}
+.top{max-width:980px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:12px 16px}
+.logo{font-size:1.25rem;color:var(--sand)}
+.logo span{color:var(--olive2)}
+.top a{color:var(--txt);text-decoration:none;font-size:.9rem;border:1px solid var(--line);padding:6px 12px;border-radius:8px}
+main{max-width:980px;margin:auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+/* galeria */
+.gal{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:3/4;max-height:620px;margin:auto}
+.gal img{width:100%;height:100%;object-fit:contain;display:none}
+.gal img.on{display:block}
+.gal .cap{position:absolute;left:0;right:0;bottom:0;padding:10px 14px;background:linear-gradient(transparent,#000c);font-size:.9rem}
+.gal button{position:absolute;top:50%;transform:translateY(-50%);background:#000a;color:#fff;border:0;width:40px;height:40px;border-radius:50%;font-size:1.3rem;cursor:pointer}
+.gal .prev{left:8px}.gal .next{right:8px}
+.thumbs{display:flex;gap:8px;margin-top:10px;overflow-x:auto}
+.thumbs img{width:64px;height:84px;object-fit:cover;border-radius:8px;opacity:.5;cursor:pointer;border:2px solid transparent}
+.thumbs img.on{opacity:1;border-color:var(--olive2)}
+.layout{display:grid;gap:16px}
+@media(min-width:860px){.layout{grid-template-columns:1fr 1fr}}
+h1{font-size:1.7rem;color:var(--sand);line-height:1.15}
+.sub{color:var(--mut);margin:6px 0 14px}
+.badge{display:inline-block;background:var(--olive);color:#fff;font-size:.75rem;font-weight:800;padding:4px 10px;border-radius:99px;text-transform:uppercase;margin-bottom:10px}
+.price{display:flex;align-items:baseline;gap:8px;margin:8px 0}
+.price b{font-size:2.2rem;color:var(--olive2)}
+.bar{height:14px;background:#0b0e09;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:repeating-linear-gradient(45deg,var(--olive),var(--olive) 10px,var(--olive2) 10px,var(--olive2) 20px);width:0;transition:width 1s}
+.barinfo{display:flex;justify-content:space-between;font-size:.85rem;color:var(--mut);margin-top:6px}
+.count{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.count div{background:var(--card2);border:1px solid var(--line);border-radius:10px;text-align:center;padding:8px 4px}
+.count b{display:block;font-size:1.4rem;color:var(--sand)}
+.count small{color:var(--mut);font-size:.7rem;text-transform:uppercase}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.quick button{background:var(--card2);border:1px solid var(--olive);color:var(--txt);border-radius:10px;padding:12px 4px;font-weight:800;cursor:pointer;font-size:1rem}
+.quick button small{display:block;font-weight:400;color:var(--mut);font-size:.7rem}
+.quick button:hover{background:var(--olive)}
+h2{font-size:1.2rem;color:var(--sand);margin-bottom:12px}
+.itens li{list-style:none;padding:10px 0;border-bottom:1px dashed var(--line);display:flex;gap:10px}
+.itens li:last-child{border:0}
+.itens li::before{content:"✔";color:var(--olive2);font-weight:800}
+.itens small{display:block;color:var(--mut)}
+/* grade */
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;color:var(--mut);margin-bottom:10px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+.filters{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.filters button{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:99px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+.filters button.on{background:var(--olive);border-color:var(--olive)}
+.filters input{flex:1;min-width:120px;background:#0b0e09;border:1px solid var(--line);color:var(--txt);border-radius:99px;padding:6px 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px}
+.n{border:1px solid var(--line);background:var(--card2);color:var(--txt);border-radius:8px;padding:10px 0;font-weight:800;cursor:pointer;font-size:.95rem}
+.n:hover{border-color:var(--olive2)}
+.n.sel{background:var(--olive2);color:#0f120d;border-color:var(--olive2)}
+.n.res{background:#3b3010;color:var(--amber);border-color:#5a4a15;cursor:not-allowed}
+.n.pago{background:#2a1512;color:#b5655b;border-color:#4a221d;cursor:not-allowed;text-decoration:line-through}
+.n.hide{display:none}
+.rules li{margin:0 0 8px 18px;color:var(--mut)}
+.rules b{color:var(--txt)}
+/* barra de compra */
+.buybar{position:fixed;left:0;right:0;bottom:0;background:#141a10f2;border-top:2px solid var(--olive);padding:12px 16px;transform:translateY(110%);transition:.25s;z-index:30}
+.buybar.show{transform:none}
+.buybar .in{max-width:980px;margin:auto;display:flex;align-items:center;gap:12px}
+.buybar .info{flex:1;font-size:.9rem}
+.buybar .info b{color:var(--olive2);font-size:1.2rem}
+.btn{background:var(--olive2);color:#0f120d;border:0;border-radius:10px;padding:12px 20px;font-weight:800;font-size:1rem;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
+.btn.full{width:100%}
+/* modal */
+.modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:40;padding:16px}
+.modal.show{display:flex}
+.box{background:var(--card);border:1px solid var(--olive);border-radius:16px;max-width:440px;width:100%;padding:20px;max-height:92vh;overflow:auto}
+.box h3{color:var(--sand);margin-bottom:10px}
+.box label{display:block;font-size:.85rem;color:var(--mut);margin:10px 0 4px}
+.box input{width:100%;background:#0b0e09;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:12px;font-size:1rem}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.chips span{background:var(--olive);padding:3px 9px;border-radius:6px;font-weight:800;font-size:.85rem}
+.pix{background:#0b0e09;border:1px dashed var(--olive2);border-radius:10px;padding:12px;margin:12px 0;word-break:break-all}
+.pix b{color:var(--olive2)}
+.total{font-size:1.4rem;color:var(--olive2);font-weight:800}
+.row{display:flex;gap:8px;margin-top:12px}
+.row .btn{flex:1}
+.muted{color:var(--mut);font-size:.85rem}
+.toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:var(--olive);color:#fff;padding:10px 18px;border-radius:10px;display:none;z-index:50;font-weight:600}
+footer{text-align:center;color:var(--mut);font-size:.8rem;padding:20px}
+.mine{border-top:1px dashed var(--line);padding:10px 0}
+</style>
+</head>
+<body>
+<header><div class="top">
+  <div class="logo stencil">RIFA<span>TÁTICA</span></div>
+  <a href="#" onclick="abrirMeus();return false">🎟️ Meus números</a>
+</div></header>
+
+<main>
+  <div class="layout">
+    <section>
+      <div class="gal" id="gal">
+        <button class="prev" onclick="mover(-1)">‹</button>
+        <button class="next" onclick="mover(1)">›</button>
+        <div class="cap" id="cap"></div>
+      </div>
+      <div class="thumbs" id="thumbs"></div>
+    </section>
+
+    <section class="card">
+      <span class="badge" id="status">● Vendas abertas</span>
+      <h1 class="stencil" id="titulo"></h1>
+      <p class="sub" id="subtitulo"></p>
+      <div class="price"><span class="muted">por apenas</span><b id="preco"></b><span class="muted">/ número</span></div>
+      <div class="bar"><i id="barra"></i></div>
+      <div class="barinfo"><span id="vendidosTxt"></span><span id="pctTxt"></span></div>
+      <p class="muted" style="margin-top:14px">⏱️ Sorteio pela Loteria Federal em <b id="dataTxt" style="color:var(--txt)"></b></p>
+      <div class="count">
+        <div><b id="cd-d">0</b><small>dias</small></div>
+        <div><b id="cd-h">0</b><small>horas</small></div>
+        <div><b id="cd-m">0</b><small>min</small></div>
+        <div><b id="cd-s">0</b><small>seg</small></div>
+      </div>
+      <p class="muted">⚡ Compra rápida — números aleatórios:</p>
+      <div class="quick" id="quick"></div>
+      <button class="btn full" style="margin-top:12px" onclick="document.getElementById('numeros').scrollIntoView({behavior:'smooth'})">Escolher meus números ↓</button>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2 class="stencil">🎖️ O que vem no kit</h2>
+    <ul class="itens" id="itens"></ul>
+  </section>
+
+  <section class="card" id="numeros">
+    <h2 class="stencil">🎯 Escolha seus números</h2>
+    <div class="legend">
+      <span style="--c:var(--card2)">Livre</span>
+      <span style="--c:var(--olive2)">Selecionado</span>
+      <span style="--c:var(--amber)">Reservado</span>
+      <span style="--c:#b5655b">Pago</span>
+    </div>
+    <div class="filters">
+      <button class="on" data-f="todos">Todos</button>
+      <button data-f="livres">Livres</button>
+      <button data-f="vendidos">Vendidos</button>
+      <input id="busca" placeholder="Buscar número..." inputmode="numeric">
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="card">
+    <h2 class="stencil">📋 Regulamento</h2>
+    <ol class="rules" id="regras"></ol>
+  </section>
+</main>
+
+<footer>Rifa particular entre amigos e conhecidos • Dúvidas? Chame no WhatsApp</footer>
+
+<div class="buybar" id="buybar"><div class="in">
+  <div class="info"><span id="qtdSel">0</span> número(s) • <b id="totalSel">R$ 0,00</b></div>
+  <button class="btn ghost" onclick="limpar()">Limpar</button>
+  <button class="btn" onclick="abrirCheckout()">Participar</button>
+</div></div>
+
+<div class="modal" id="checkout"><div class="box">
+  <h3 class="stencil">Finalizar participação</h3>
+  <p class="muted">Seus números:</p>
+  <div class="chips" id="chipsSel"></div>
+  <p>Total: <span class="total" id="totalModal"></span></p>
+  <label>Nome completo</label>
+  <input id="nome" autocomplete="name" placeholder="Seu nome">
+  <label>WhatsApp (com DDD)</label>
+  <input id="tel" autocomplete="tel" inputmode="tel" placeholder="(00) 00000-0000">
+  <div class="pix">
+    <div class="muted">Pague via PIX para:</div>
+    <div><b id="pixChave"></b></div>
+    <div class="muted" id="pixNome"></div>
+  </div>
+  <button class="btn ghost full" onclick="copiarPix()">📋 Copiar chave PIX</button>
+  <p class="muted" style="margin-top:10px">Depois de pagar, toque abaixo para enviar seus números e o comprovante pelo WhatsApp. Seus números ficam confirmados após a conferência do pagamento.</p>
+  <div class="row">
+    <button class="btn ghost" onclick="fechar('checkout')">Voltar</button>
+    <button class="btn" onclick="enviarWhats()">Enviar no WhatsApp</button>
+  </div>
+</div></div>
+
+<div class="modal" id="meus"><div class="box">
+  <h3 class="stencil">🎟️ Meus números</h3>
+  <p class="muted">Participações feitas neste aparelho:</p>
+  <div id="meusLista"></div>
+  <div class="row"><button class="btn full" onclick="fechar('meus')">Fechar</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script>
+const R = window.RIFA;
+const dig = String(R.totalNumeros - 1).length;
+const fmt = n => String(n).padStart(dig, "0");
+const brl = v => v.toLocaleString("pt-BR", {style:"currency", currency:"BRL"});
+const pagos = new Set(R.pagos), reservados = new Set(R.reservados);
+const sel = new Set();
+const $ = id => document.getElementById(id);
+
+// Cabeçalho
+$("titulo").textContent = R.titulo;
+$("subtitulo").textContent = R.subtitulo;
+$("preco").textContent = brl(R.valorCota);
+const vendidos = pagos.size + reservados.size;
+const pct = Math.round(vendidos / R.totalNumeros * 100);
+setTimeout(() => $("barra").style.width = pct + "%", 200);
+$("vendidosTxt").textContent = `${vendidos} de ${R.totalNumeros} vendidos`;
+$("pctTxt").textContent = pct + "%";
+const dSorteio = new Date(R.dataSorteio);
+$("dataTxt").textContent = dSorteio.toLocaleDateString("pt-BR", {weekday:"long", day:"2-digit", month:"long"}) + " às " + dSorteio.toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit"});
+if (vendidos >= R.totalNumeros) $("status").textContent = "● Esgotada";
+
+// Contagem regressiva
+function tick(){
+  let s = Math.max(0, Math.floor((dSorteio - new Date()) / 1000));
+  $("cd-d").textContent = Math.floor(s / 86400); s %= 86400;
+  $("cd-h").textContent = Math.floor(s / 3600); s %= 3600;
+  $("cd-m").textContent = Math.floor(s / 60);
+  $("cd-s").textContent = s % 60;
+}
+tick(); setInterval(tick, 1000);
+
+// Galeria
+let fi = 0;
+const gal = $("gal"), th = $("thumbs");
+R.fotos.forEach((f, i) => {
+  const im = new Image(); im.src = f.src; im.alt = f.legenda; gal.insertBefore(im, $("cap"));
+  const t = new Image(); t.src = f.src; t.alt = ""; t.onclick = () => mostrar(i); th.appendChild(t);
+});
+function mostrar(i){
+  fi = (i + R.fotos.length) % R.fotos.length;
+  gal.querySelectorAll("img").forEach((im, k) => im.classList.toggle("on", k === fi));
+  th.querySelectorAll("img").forEach((im, k) => im.classList.toggle("on", k === fi));
+  $("cap").textContent = R.fotos[fi].legenda;
+}
+function mover(d){ mostrar(fi + d); }
+mostrar(0);
+
+// Itens
+$("itens").innerHTML = R.itens.map(it => `<li><div><b>${it.nome}</b><small>${it.detalhe}</small></div></li>`).join("");
+
+// Compra rápida
+[1, 5, 10, 20].forEach(q => {
+  const b = document.createElement("button");
+  b.innerHTML = `+${q}<small>${brl(q * R.valorCota)}</small>`;
+  b.onclick = () => aleatorios(q);
+  $("quick").appendChild(b);
+});
+
+// Grade
+const grid = $("grid");
+for (let n = 0; n < R.totalNumeros; n++){
+  const b = document.createElement("button");
+  b.className = "n" + (pagos.has(n) ? " pago" : reservados.has(n) ? " res" : "");
+  b.textContent = fmt(n); b.dataset.n = n;
+  b.onclick = () => alternar(n, b);
+  grid.appendChild(b);
+}
+function livre(n){ return !pagos.has(n) && !reservados.has(n); }
+function alternar(n, b){
+  if (!livre(n)) return toast("Esse número já foi vendido");
+  sel.has(n) ? sel.delete(n) : sel.add(n);
+  b.classList.toggle("sel", sel.has(n));
+  atualizar();
+}
+function aleatorios(q){
+  const disp = [];
+  for (let n = 0; n < R.totalNumeros; n++) if (livre(n) && !sel.has(n)) disp.push(n);
+  if (disp.length < q) return toast("Não há números livres suficientes");
+  for (let i = 0; i < q; i++){
+    const k = Math.floor(Math.random() * disp.length);
+    sel.add(disp.splice(k, 1)[0]);
+  }
+  grid.querySelectorAll(".n").forEach(b => b.classList.toggle("sel", sel.has(+b.dataset.n)));
+  atualizar();
+  toast(`${q} número(s) adicionados!`);
+}
+function limpar(){ sel.clear(); grid.querySelectorAll(".sel").forEach(b => b.classList.remove("sel")); atualizar(); }
+function atualizar(){
+  $("qtdSel").textContent = sel.size;
+  $("totalSel").textContent = brl(sel.size * R.valorCota);
+  $("buybar").classList.toggle("show", sel.size > 0);
+}
+
+// Filtros
+let filtro = "todos";
+document.querySelectorAll(".filters button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".filters button").forEach(x => x.classList.remove("on"));
+  b.classList.add("on"); filtro = b.dataset.f; filtrar();
+});
+$("busca").oninput = filtrar;
+function filtrar(){
+  const q = $("busca").value.trim();
+  grid.querySelectorAll(".n").forEach(b => {
+    const n = +b.dataset.n;
+    let ok = filtro === "todos" || (filtro === "livres" ? livre(n) : !livre(n));
+    if (q && !b.textContent.includes(q)) ok = false;
+    b.classList.toggle("hide", !ok);
+  });
+}
+
+// Regulamento
+const casas = dig === 2 ? "a dezena final (2 últimos dígitos)" : dig === 3 ? "a centena final (3 últimos dígitos)" : `os ${dig} últimos dígitos`;
+$("regras").innerHTML = [
+  `Cada número custa <b>${brl(R.valorCota)}</b>. São <b>${R.totalNumeros} números</b> (de ${fmt(0)} a ${fmt(R.totalNumeros - 1)}).`,
+  `Ganha o número igual <b>${casas.replace(/^a /, "à ").replace(/^os /, "aos ")} do 1º prêmio da Loteria Federal</b> do dia ${dSorteio.toLocaleDateString("pt-BR")}.`,
+  `Se o número sorteado não tiver sido vendido, vale o 2º prêmio, depois o 3º, e assim por diante até o 5º.`,
+  `A reserva vale por <b>24 horas</b>. Sem comprovante de pagamento nesse prazo, o número volta a ficar livre.`,
+  `Só concorrem números com pagamento confirmado (marcados como pagos na lista).`,
+  `Se todos os números forem vendidos antes, o sorteio pode ser antecipado para a próxima extração da Loteria Federal, com aviso a todos os participantes.`,
+  `O ganhador será avisado pelo WhatsApp informado. Entrega combinada diretamente com o ganhador (frete por conta do ganhador, se for por envio).`
+].map(t => `<li>${t}</li>`).join("");
+
+// Checkout
+$("pixChave").textContent = R.chavePix;
+$("pixNome").textContent = R.nomeRecebedor;
+function abrirCheckout(){
+  if (sel.size < R.minimoCotas) return toast(`Mínimo de ${R.minimoCotas} número(s)`);
+  const nums = [...sel].sort((a, b) => a - b);
+  $("chipsSel").innerHTML = nums.map(n => `<span>${fmt(n)}</span>`).join("");
+  $("totalModal").textContent = brl(nums.length * R.valorCota);
+  $("checkout").classList.add("show");
+}
+function fechar(id){ $(id).classList.remove("show"); }
+function copiarPix(){
+  navigator.clipboard.writeText(R.chavePix).then(() => toast("Chave PIX copiada!"), () => toast("Copie a chave manualmente"));
+}
+function enviarWhats(){
+  const nome = $("nome").value.trim(), tel = $("tel").value.trim();
+  if (nome.length < 3) return toast("Informe seu nome");
+  if (tel.replace(/\D/g, "").length < 10) return toast("Informe seu WhatsApp com DDD");
+  const nums = [...sel].sort((a, b) => a - b).map(fmt);
+  const total = brl(nums.length * R.valorCota);
+  const msg = `Olá! Quero participar da *${R.titulo}*.\n\n👤 Nome: ${nome}\n📱 WhatsApp: ${tel}\n🎟️ Números (${nums.length}): ${nums.join(", ")}\n💰 Total: ${total}\n\nSegue o comprovante do PIX 👇`;
+  const hist = JSON.parse(localStorage.getItem("rifa_meus") || "[]");
+  hist.push({nums, total, data: new Date().toLocaleString("pt-BR")});
+  localStorage.setItem("rifa_meus", JSON.stringify(hist));
+  window.open(`https://wa.me/${R.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank");
+  fechar("checkout"); limpar();
+  toast("Envie o comprovante no WhatsApp!");
+}
+
+// Meus números
+function abrirMeus(){
+  const hist = JSON.parse(localStorage.getItem("rifa_meus") || "[]");
+  $("meusLista").innerHTML = hist.length ? hist.map(h => {
+    const st = h.nums.map(x => { const n = +x; return `<span style="background:${pagos.has(n) ? "var(--ok)" : "var(--amber)"}">${x}</span>`; }).join("");
+    return `<div class="mine"><div class="muted">${h.data} • ${h.total}</div><div class="chips">${st}</div></div>`;
+  }).join("") + `<p class="muted">🟢 pago &nbsp; 🟡 aguardando confirmação</p>` : `<p class="muted">Nenhuma participação ainda.</p>`;
+  $("meus").classList.add("show");
+}
+
+let tt;
+function toast(t){ const e = $("toast"); e.textContent = t; e.style.display = "block"; clearTimeout(tt); tt = setTimeout(() => e.style.display = "none", 2200); }
+document.querySelectorAll(".modal").forEach(m => m.onclick = e => { if (e.target === m) m.classList.remove("show"); });
+</script>
+</body>
+</html>
