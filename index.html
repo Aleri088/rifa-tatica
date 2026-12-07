@@ -322,6 +322,7 @@ $("regras").innerHTML = [
   `Cada número custa <b>${brl(R.valorCota)}</b>. São <b>${R.totalNumeros} números</b> (de ${fmt(0)} a ${fmt(R.totalNumeros - 1)}).`,
   `Ganha o número igual <b>${casas.replace(/^a /, "à ").replace(/^os /, "aos ")} do 1º prêmio da Loteria Federal</b> do dia ${dSorteio.toLocaleDateString("pt-BR")}.`,
   `Se o número sorteado não tiver sido vendido, vale o 2º prêmio, depois o 3º, e assim por diante até o 5º.`,
+  `Se nenhum dos 5 prêmios corresponder a um número vendido, vale o resultado da <b>próxima extração da Loteria Federal</b>, seguindo as mesmas regras, até sair um ganhador.`,
   `A reserva vale por <b>24 horas</b>. Sem comprovante de pagamento nesse prazo, o número volta a ficar livre.`,
   `Só concorrem números com pagamento confirmado (marcados como pagos na lista).`,
   `Se todos os números forem vendidos antes, o sorteio pode ser antecipado para a próxima extração da Loteria Federal, com aviso a todos os participantes.`,
