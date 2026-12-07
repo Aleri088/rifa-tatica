@@ -13,8 +13,8 @@ window.RIFA = {
   dataSorteio: "2027-01-30T19:00:00-03:00",
 
   // Pagamento e contato  >>> TROQUE PELOS SEUS DADOS <<<
-  chavePix: "SUA-CHAVE-PIX-AQUI",
-  nomeRecebedor: "Seu Nome Completo",
+  chavePix: "31992030372",   // chave PIX: celular
+  nomeRecebedor: "",         // nome que aparece no PIX (vazio = não mostra)
   whatsapp: "5531992030372",  // DDI + DDD + número, só dígitos
 
   // Números já PAGOS (confirmados). Ex.: [3, 17, 42]
