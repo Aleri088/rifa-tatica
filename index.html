@@ -204,7 +204,7 @@ footer{text-align:center;color:var(--mut);font-size:.8rem;padding:20px}
 
 <div class="toast" id="toast"></div>
 
-<script src="config.js"></script>
+<script>document.write('<script src="config.js?t=' + Date.now() + '"><\/script>');</script>
 <script>
 const R = window.RIFA;
 const dig = String(R.totalNumeros - 1).length;
