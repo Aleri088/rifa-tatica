@@ -15,7 +15,7 @@ window.RIFA = {
   // Pagamento e contato  >>> TROQUE PELOS SEUS DADOS <<<
   chavePix: "SUA-CHAVE-PIX-AQUI",
   nomeRecebedor: "Seu Nome Completo",
-  whatsapp: "5500000000000",  // DDI + DDD + número, só dígitos
+  whatsapp: "5531992030372",  // DDI + DDD + número, só dígitos
 
   // Números já PAGOS (confirmados). Ex.: [3, 17, 42]
   pagos: [],
