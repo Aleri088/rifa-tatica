@@ -191,7 +191,7 @@ footer{text-align:center;color:var(--mut);font-size:.8rem;padding:20px}
   <p class="muted" style="margin-top:10px">Depois de pagar, toque abaixo para enviar seus números e o comprovante pelo WhatsApp. Seus números ficam confirmados após a conferência do pagamento.</p>
   <div class="row">
     <button class="btn ghost" onclick="fechar('checkout')">Voltar</button>
-    <button class="btn" onclick="enviarWhats()">Enviar no WhatsApp</button>
+    <button class="btn" id="btnEnviar" onclick="enviarWhats()">Enviar no WhatsApp</button>
   </div>
 </div></div>
 
@@ -226,14 +226,17 @@ const $ = id => document.getElementById(id);
 $("titulo").textContent = R.titulo;
 $("subtitulo").textContent = R.subtitulo;
 $("preco").textContent = brl(R.valorCota);
-const vendidos = pagos.size + reservados.size;
-const pct = Math.round(vendidos / R.totalNumeros * 100);
-setTimeout(() => $("barra").style.width = pct + "%", 200);
-$("vendidosTxt").textContent = `${vendidos} de ${R.totalNumeros} vendidos`;
-$("pctTxt").textContent = pct + "%";
+function atualizarProgresso(){
+  const vendidos = pagos.size + reservados.size;
+  const pct = Math.round(vendidos / R.totalNumeros * 100);
+  setTimeout(() => $("barra").style.width = pct + "%", 200);
+  $("vendidosTxt").textContent = `${vendidos} de ${R.totalNumeros} vendidos`;
+  $("pctTxt").textContent = pct + "%";
+  $("status").textContent = vendidos >= R.totalNumeros ? "● Esgotada" : "● Vendas abertas";
+}
+atualizarProgresso();
 const dSorteio = new Date(R.dataSorteio);
 $("dataTxt").textContent = dSorteio.toLocaleDateString("pt-BR", {weekday:"long", day:"2-digit", month:"long"}) + " às " + dSorteio.toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit"});
-if (vendidos >= R.totalNumeros) $("status").textContent = "● Esgotada";
 
 // Contagem regressiva
 function tick(){
@@ -282,6 +285,27 @@ for (let n = 0; n < R.totalNumeros; n++){
   grid.appendChild(b);
 }
 function livre(n){ return !pagos.has(n) && !reservados.has(n); }
+
+// Status ao vivo vindo da planilha (quando R.apiUrl estiver configurado)
+function aplicarStatus(d){
+  if (!d || !Array.isArray(d.pagos)) return;
+  pagos.clear(); reservados.clear();
+  d.pagos.forEach(n => pagos.add(+n));
+  d.reservados.forEach(n => reservados.add(+n));
+  grid.querySelectorAll(".n").forEach(b => {
+    const n = +b.dataset.n;
+    b.classList.toggle("pago", pagos.has(n));
+    b.classList.toggle("res", reservados.has(n));
+    if (!livre(n) && sel.has(n)) { sel.delete(n); b.classList.remove("sel"); }
+  });
+  atualizar(); atualizarProgresso(); filtrar();
+}
+function carregarStatus(){
+  if (!R.apiUrl) return Promise.resolve();
+  return fetch(R.apiUrl + "?t=" + Date.now()).then(r => r.json()).then(aplicarStatus).catch(() => {});
+}
+carregarStatus();
+setInterval(carregarStatus, 60000);
 function alternar(n, b){
   if (!livre(n)) return toast("Esse número já foi vendido");
   sel.has(n) ? sel.delete(n) : sel.add(n);
@@ -353,17 +377,46 @@ function fechar(id){ $(id).classList.remove("show"); }
 function copiarPix(){
   navigator.clipboard.writeText(R.chavePix).then(() => toast("Chave PIX copiada!"), () => toast("Copie a chave manualmente"));
 }
-function enviarWhats(){
+let enviando = false;
+async function enviarWhats(){
+  if (enviando) return;
   const nome = $("nome").value.trim(), tel = $("tel").value.trim();
   if (nome.length < 3) return toast("Informe seu nome");
   if (tel.replace(/\D/g, "").length < 10) return toast("Informe seu WhatsApp com DDD");
-  const nums = [...sel].sort((a, b) => a - b).map(fmt);
+  const numsN = [...sel].sort((a, b) => a - b);
+  const nums = numsN.map(fmt);
   const total = brl(nums.length * R.valorCota);
   const msg = `Olá! Quero participar da *${R.titulo}*.\n\n👤 Nome: ${nome}\n📱 WhatsApp: ${tel}\n🎟️ Números (${nums.length}): ${nums.join(", ")}\n💰 Total: ${total}\n\nSegue o comprovante do PIX 👇`;
+  const waUrl = `https://wa.me/${R.whatsapp}?text=${encodeURIComponent(msg)}`;
+
+  // Abre a aba já no clique (senão o navegador bloqueia) e só manda pro WhatsApp depois de reservar
+  const janela = window.open("", "_blank");
+  if (R.apiUrl){
+    enviando = true;
+    const btn = $("btnEnviar"); const txt = btn.textContent; btn.textContent = "Reservando...";
+    try {
+      const r = await fetch(R.apiUrl, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify({nome, tel, nums: numsN})});
+      const d = await r.json();
+      if (!d.ok){
+        if (janela) janela.close();
+        aplicarStatus(d);
+        if (d.ocupados && d.ocupados.length){
+          fechar("checkout");
+          toast(`Os números ${d.ocupados.map(fmt).join(", ")} acabaram de ser reservados por outra pessoa. Escolha outros.`, 5000);
+        } else toast(d.erro || "Não foi possível reservar. Tente de novo.", 4000);
+        return;
+      }
+      aplicarStatus(d);
+    } catch (e) {
+      if (janela) janela.close();
+      toast("Sem conexão para reservar. Tente de novo.", 4000);
+      return;
+    } finally { enviando = false; btn.textContent = txt; }
+  }
   const hist = JSON.parse(localStorage.getItem("rifa_meus") || "[]");
   hist.push({nums, total, data: new Date().toLocaleString("pt-BR")});
   localStorage.setItem("rifa_meus", JSON.stringify(hist));
-  window.open(`https://wa.me/${R.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank");
+  if (janela) janela.location.href = waUrl; else location.href = waUrl;
   fechar("checkout"); limpar();
   if (R.grupoWhatsapp) $("obrigado").classList.add("show");
   else toast("Envie o comprovante no WhatsApp!");
@@ -381,7 +434,7 @@ function abrirMeus(){
 }
 
 let tt;
-function toast(t){ const e = $("toast"); e.textContent = t; e.style.display = "block"; clearTimeout(tt); tt = setTimeout(() => e.style.display = "none", 2200); }
+function toast(t, ms){ const e = $("toast"); e.textContent = t; e.style.display = "block"; clearTimeout(tt); tt = setTimeout(() => e.style.display = "none", ms || 2200); }
 document.querySelectorAll(".modal").forEach(m => m.onclick = e => { if (e.target === m) m.classList.remove("show"); });
 </script>
 </body>
