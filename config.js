@@ -5,8 +5,8 @@ window.RIFA = {
   titulo: "Rifa Kit Tático Completo",
   subtitulo: "Colete + cinto com coldre + gandoleta + camisa de combate",
 
-  valorCota: 15.00,          // preço de cada número (R$)
-  totalNumeros: 100,         // 100 = 00 a 99 | 1000 = 000 a 999
+  valorCota: 10.00,          // preço de cada número (R$)
+  totalNumeros: 200,         // 200 = 000 a 199
   minimoCotas: 1,            // mínimo de números por compra
 
   // Data do sorteio (Loteria Federal de quarta ou sábado, 19h)

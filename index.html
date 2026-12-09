@@ -320,8 +320,10 @@ function filtrar(){
 const casas = dig === 2 ? "a dezena final (2 últimos dígitos)" : dig === 3 ? "a centena final (3 últimos dígitos)" : `os ${dig} últimos dígitos`;
 $("regras").innerHTML = [
   `Cada número custa <b>${brl(R.valorCota)}</b>. São <b>${R.totalNumeros} números</b> (de ${fmt(0)} a ${fmt(R.totalNumeros - 1)}).`,
-  `Ganha o número igual <b>${casas.replace(/^a /, "à ").replace(/^os /, "aos ")} do 1º prêmio da Loteria Federal</b> do dia ${dSorteio.toLocaleDateString("pt-BR")}.`,
-  `Se o número sorteado não tiver sido vendido, vale o 2º prêmio, depois o 3º, e assim por diante até o 5º.`,
+  (Math.pow(10, dig) === R.totalNumeros)
+    ? `Ganha o número igual <b>${casas.replace(/^a /, "à ").replace(/^os /, "aos ")} do 1º prêmio da Loteria Federal</b> do dia ${dSorteio.toLocaleDateString("pt-BR")}.`
+    : `O número ganhador sai d${casas.replace(/^a /, "a ").replace(/^os /, "os ")} do <b>1º prêmio da Loteria Federal</b> do dia ${dSorteio.toLocaleDateString("pt-BR")}. Se passar de ${fmt(R.totalNumeros - 1)}, subtraia ${R.totalNumeros} quantas vezes for preciso. Exemplo: 1º prêmio 48.327 → ${fmt(48327 % Math.pow(10, dig))} → número ganhador <b>${fmt(48327 % Math.pow(10, dig) % R.totalNumeros)}</b>.`,
+  `Se o número sorteado não tiver sido vendido, vale o 2º prêmio, depois o 3º, e assim por diante até o 5º (sempre com a mesma conta).`,
   `Se nenhum dos 5 prêmios corresponder a um número vendido, vale o resultado da <b>próxima extração da Loteria Federal</b>, seguindo as mesmas regras, até sair um ganhador.`,
   `A reserva vale por <b>24 horas</b>. Sem comprovante de pagamento nesse prazo, o número volta a ficar livre.`,
   `Só concorrem números com pagamento confirmado (marcados como pagos na lista).`,
