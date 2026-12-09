@@ -195,6 +195,14 @@ footer{text-align:center;color:var(--mut);font-size:.8rem;padding:20px}
   </div>
 </div></div>
 
+<div class="modal" id="obrigado"><div class="box" style="text-align:center">
+  <h3 class="stencil">✅ Quase lá!</h3>
+  <p>Envie a mensagem e o <b>comprovante do PIX</b> na conversa do WhatsApp que abriu.</p>
+  <p class="muted" style="margin:12px 0">Entre também no <b>grupo dos participantes</b>: é lá que saem os avisos e o resultado do sorteio. Sua entrada é aprovada assim que o pagamento for confirmado.</p>
+  <a class="btn full" id="grupoLink" href="#" target="_blank" rel="noopener" style="display:block;text-decoration:none;background:#25d366;color:#fff">👥 Entrar no grupo dos participantes</a>
+  <div class="row"><button class="btn ghost full" onclick="fechar('obrigado')">Fechar</button></div>
+</div></div>
+
 <div class="modal" id="meus"><div class="box">
   <h3 class="stencil">🎟️ Meus números</h3>
   <p class="muted">Participações feitas neste aparelho:</p>
@@ -357,8 +365,10 @@ function enviarWhats(){
   localStorage.setItem("rifa_meus", JSON.stringify(hist));
   window.open(`https://wa.me/${R.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank");
   fechar("checkout"); limpar();
-  toast("Envie o comprovante no WhatsApp!");
+  if (R.grupoWhatsapp) $("obrigado").classList.add("show");
+  else toast("Envie o comprovante no WhatsApp!");
 }
+if (R.grupoWhatsapp) $("grupoLink").href = R.grupoWhatsapp;
 
 // Meus números
 function abrirMeus(){
@@ -366,7 +376,7 @@ function abrirMeus(){
   $("meusLista").innerHTML = hist.length ? hist.map(h => {
     const st = h.nums.map(x => { const n = +x; return `<span style="background:${pagos.has(n) ? "var(--ok)" : "var(--amber)"}">${x}</span>`; }).join("");
     return `<div class="mine"><div class="muted">${h.data} • ${h.total}</div><div class="chips">${st}</div></div>`;
-  }).join("") + `<p class="muted">🟢 pago &nbsp; 🟡 aguardando confirmação</p>` : `<p class="muted">Nenhuma participação ainda.</p>`;
+  }).join("") + `<p class="muted">🟢 pago &nbsp; 🟡 aguardando confirmação</p>` + (R.grupoWhatsapp ? `<a class="btn full" href="${R.grupoWhatsapp}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;background:#25d366;color:#fff;margin-top:8px">👥 Grupo dos participantes</a>` : "") : `<p class="muted">Nenhuma participação ainda.</p>`;
   $("meus").classList.add("show");
 }
 
