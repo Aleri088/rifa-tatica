@@ -17,7 +17,7 @@ window.RIFA = {
   nomeRecebedor: "",         // nome que aparece no PIX (vazio = não mostra)
   whatsapp: "5531992030372",  // DDI + DDD + número, só dígitos
   // Link do Apps Script da planilha: reserva automática + status ao vivo ("" = desligado)
-  apiUrl: "",
+  apiUrl: "https://script.google.com/macros/s/AKfycbysiL78-YT18Ddi4DFawPFtHVzGTVZUnWX7rikxwY8n6MYBi_P7aGXiEPXwnfz3r9at/exec",
   grupoWhatsapp: "https://chat.whatsapp.com/DmRvtOb0oUrJde9U3r1nXa", // grupo dos participantes ("" = sem grupo)
 
   // Números já PAGOS (confirmados). Ex.: [3, 17, 42]
