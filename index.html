@@ -197,12 +197,9 @@ footer{text-align:center;color:var(--mut);font-size:.8rem;padding:20px}
     <div class="pix" style="text-align:center">
       <div class="muted">Escaneie o QR Code no app do seu banco:</div>
       <div id="qrPix" style="background:#fff;display:inline-block;padding:10px;border-radius:10px;margin:8px 0;line-height:0"></div>
-      <div class="muted">ou pague para a chave PIX:</div>
-      <div><b id="pixChave"></b></div>
-      <div class="muted" id="pixNome"></div>
+      <div class="muted">ou copie o código e cole no app do banco em <b>PIX Copia e Cola</b>. O valor já vem preenchido.</div>
     </div>
     <button class="btn full" onclick="copiarCodigoPix()">📋 Copiar código PIX (copia e cola)</button>
-    <button class="btn ghost full" style="margin-top:8px" onclick="copiarPix()">Copiar só a chave PIX</button>
     <p class="muted" style="margin-top:10px">Depois de pagar, toque abaixo e envie o <b>comprovante</b> pelo WhatsApp. Seus números são confirmados após a conferência do pagamento.</p>
     <div class="row">
       <button class="btn full" onclick="enviarWhats()">Enviar comprovante no WhatsApp</button>
@@ -380,8 +377,6 @@ $("regras").innerHTML = [
 ].map(t => `<li>${t}</li>`).join("");
 
 // Checkout
-$("pixChave").textContent = R.chavePix;
-$("pixNome").textContent = R.nomeRecebedor;
 function abrirCheckout(){
   if (sel.size < R.minimoCotas) return toast(`Mínimo de ${R.minimoCotas} número(s)`);
   const nums = [...sel].sort((a, b) => a - b);
@@ -428,8 +423,8 @@ function mostrarQrPix(valor){
 function copiarCodigoPix(){
   navigator.clipboard.writeText(codigoAtual).then(() => toast("Código PIX copiado! Cole no app do banco em PIX Copia e Cola."), () => toast("Não foi possível copiar"));
 }
-function copiarPix(){
-  navigator.clipboard.writeText(R.chavePix).then(() => toast("Chave PIX copiada!"), () => toast("Copie a chave manualmente"));
+function copiarPixDoPedido(qtd){
+  navigator.clipboard.writeText(codigoPix(qtd * R.valorCota)).then(() => toast("Código PIX copiado! Cole no app do banco em PIX Copia e Cola."), () => toast("Não foi possível copiar"));
 }
 // Etapa 1: grava a reserva na planilha ANTES de mostrar o PIX
 let enviando = false, pedido = null;
@@ -486,8 +481,10 @@ function abrirMeus(){
   const hist = JSON.parse(localStorage.getItem("rifa_meus") || "[]");
   $("meusLista").innerHTML = hist.length ? hist.map(h => {
     const st = h.nums.map(x => { const n = +x; return `<span style="background:${pagos.has(n) ? "var(--ok)" : "var(--amber)"}">${x}</span>`; }).join("");
-    return `<div class="mine"><div class="muted">${h.data} • ${h.total}</div><div class="chips">${st}</div></div>`;
-  }).join("") + `<p class="muted">🟢 pago &nbsp; 🟡 aguardando confirmação</p>` + `<div class="pix"><div class="muted">Ainda não pagou? PIX:</div><b>${R.chavePix}</b><div class="muted">Envie o comprovante para o WhatsApp da rifa.</div></div>` + (R.grupoWhatsapp ? `<a class="btn full" href="${R.grupoWhatsapp}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;background:#25d366;color:#fff;margin-top:8px">👥 Grupo dos participantes</a>` : "") : `<p class="muted">Nenhuma participação ainda.</p>`;
+    const falta = h.nums.some(x => !pagos.has(+x));
+    return `<div class="mine"><div class="muted">${h.data} • ${h.total}</div><div class="chips">${st}</div>` +
+      (falta ? `<button class="btn ghost full" style="margin-top:6px;font-size:.85rem;padding:8px" onclick="copiarPixDoPedido(${h.nums.length})">📋 Ainda não pagou? Copiar PIX de ${h.total}</button>` : "") + `</div>`;
+  }).join("") + `<p class="muted">🟢 pago &nbsp; 🟡 aguardando confirmação</p>` + (R.grupoWhatsapp ? `<a class="btn full" href="${R.grupoWhatsapp}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;background:#25d366;color:#fff;margin-top:8px">👥 Grupo dos participantes</a>` : "") : `<p class="muted">Nenhuma participação ainda.</p>`;
   $("meus").classList.add("show");
 }
 
