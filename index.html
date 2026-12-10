@@ -320,7 +320,8 @@ function carregarStatus(){
 carregarStatus();
 setInterval(carregarStatus, 60000);
 function alternar(n, b){
-  if (!livre(n)) return toast("Esse número já foi vendido");
+  if (pagos.has(n)) return toast("Esse número já foi vendido");
+  if (reservados.has(n)) return toast("Esse número está reservado aguardando pagamento. Se não for pago em 24h, volta a ficar livre.", 4000);
   sel.has(n) ? sel.delete(n) : sel.add(n);
   b.classList.toggle("sel", sel.has(n));
   atualizar();
