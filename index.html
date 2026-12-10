@@ -174,24 +174,36 @@ footer{text-align:center;color:var(--mut);font-size:.8rem;padding:20px}
 </div></div>
 
 <div class="modal" id="checkout"><div class="box">
-  <h3 class="stencil">Finalizar participação</h3>
-  <p class="muted">Seus números:</p>
-  <div class="chips" id="chipsSel"></div>
-  <p>Total: <span class="total" id="totalModal"></span></p>
-  <label>Nome completo</label>
-  <input id="nome" autocomplete="name" placeholder="Seu nome">
-  <label>WhatsApp (com DDD)</label>
-  <input id="tel" autocomplete="tel" inputmode="tel" placeholder="(00) 00000-0000">
-  <div class="pix">
-    <div class="muted">Pague via PIX para:</div>
-    <div><b id="pixChave"></b></div>
-    <div class="muted" id="pixNome"></div>
+  <div id="etapa1">
+    <h3 class="stencil">1. Reserve seus números</h3>
+    <p class="muted">Seus números:</p>
+    <div class="chips" id="chipsSel"></div>
+    <p>Total: <span class="total" id="totalModal"></span></p>
+    <label>Nome completo</label>
+    <input id="nome" autocomplete="name" placeholder="Seu nome">
+    <label>WhatsApp (com DDD)</label>
+    <input id="tel" autocomplete="tel" inputmode="tel" placeholder="(00) 00000-0000">
+    <p class="muted" style="margin-top:10px">Seus números ficam reservados no seu nome por 24 horas. Na próxima tela aparece a chave PIX.</p>
+    <div class="row">
+      <button class="btn ghost" onclick="fechar('checkout')">Voltar</button>
+      <button class="btn" id="btnReservar" onclick="reservar()">Reservar e ver o PIX</button>
+    </div>
   </div>
-  <button class="btn ghost full" onclick="copiarPix()">📋 Copiar chave PIX</button>
-  <p class="muted" style="margin-top:10px">Depois de pagar, toque abaixo para enviar seus números e o comprovante pelo WhatsApp. Seus números ficam confirmados após a conferência do pagamento.</p>
-  <div class="row">
-    <button class="btn ghost" onclick="fechar('checkout')">Voltar</button>
-    <button class="btn" id="btnEnviar" onclick="enviarWhats()">Enviar no WhatsApp</button>
+  <div id="etapa2" style="display:none">
+    <h3 class="stencil">2. Pague e envie o comprovante</h3>
+    <p>✅ Números <b>reservados</b> no seu nome:</p>
+    <div class="chips" id="chipsRes"></div>
+    <p>Total: <span class="total" id="totalRes"></span></p>
+    <div class="pix">
+      <div class="muted">Pague via PIX para:</div>
+      <div><b id="pixChave"></b></div>
+      <div class="muted" id="pixNome"></div>
+    </div>
+    <button class="btn ghost full" onclick="copiarPix()">📋 Copiar chave PIX</button>
+    <p class="muted" style="margin-top:10px">Depois de pagar, toque abaixo e envie o <b>comprovante</b> pelo WhatsApp. Seus números são confirmados após a conferência do pagamento.</p>
+    <div class="row">
+      <button class="btn full" onclick="enviarWhats()">Enviar comprovante no WhatsApp</button>
+    </div>
   </div>
 </div></div>
 
@@ -371,53 +383,57 @@ function abrirCheckout(){
   const nums = [...sel].sort((a, b) => a - b);
   $("chipsSel").innerHTML = nums.map(n => `<span>${fmt(n)}</span>`).join("");
   $("totalModal").textContent = brl(nums.length * R.valorCota);
+  $("etapa1").style.display = ""; $("etapa2").style.display = "none";
   $("checkout").classList.add("show");
 }
 function fechar(id){ $(id).classList.remove("show"); }
 function copiarPix(){
   navigator.clipboard.writeText(R.chavePix).then(() => toast("Chave PIX copiada!"), () => toast("Copie a chave manualmente"));
 }
-let enviando = false;
-async function enviarWhats(){
+// Etapa 1: grava a reserva na planilha ANTES de mostrar o PIX
+let enviando = false, pedido = null;
+async function reservar(){
   if (enviando) return;
   const nome = $("nome").value.trim(), tel = $("tel").value.trim();
   if (nome.length < 3) return toast("Informe seu nome");
   if (tel.replace(/\D/g, "").length < 10) return toast("Informe seu WhatsApp com DDD");
   const numsN = [...sel].sort((a, b) => a - b);
-  const nums = numsN.map(fmt);
-  const total = brl(nums.length * R.valorCota);
-  const msg = `Olá! Quero participar da *${R.titulo}*.\n\n👤 Nome: ${nome}\n📱 WhatsApp: ${tel}\n🎟️ Números (${nums.length}): ${nums.join(", ")}\n💰 Total: ${total}\n\nSegue o comprovante do PIX 👇`;
-  const waUrl = `https://wa.me/${R.whatsapp}?text=${encodeURIComponent(msg)}`;
-
-  // Abre a aba já no clique (senão o navegador bloqueia) e só manda pro WhatsApp depois de reservar
-  const janela = window.open("", "_blank");
   if (R.apiUrl){
     enviando = true;
-    const btn = $("btnEnviar"); const txt = btn.textContent; btn.textContent = "Reservando...";
+    const btn = $("btnReservar"); const txt = btn.textContent; btn.textContent = "Reservando...";
     try {
       const r = await fetch(R.apiUrl, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify({nome, tel, nums: numsN})});
       const d = await r.json();
+      aplicarStatus(d);
       if (!d.ok){
-        if (janela) janela.close();
-        aplicarStatus(d);
         if (d.ocupados && d.ocupados.length){
           fechar("checkout");
           toast(`Os números ${d.ocupados.map(fmt).join(", ")} acabaram de ser reservados por outra pessoa. Escolha outros.`, 5000);
         } else toast(d.erro || "Não foi possível reservar. Tente de novo.", 4000);
         return;
       }
-      aplicarStatus(d);
     } catch (e) {
-      if (janela) janela.close();
       toast("Sem conexão para reservar. Tente de novo.", 4000);
       return;
     } finally { enviando = false; btn.textContent = txt; }
   }
+  const nums = numsN.map(fmt);
+  pedido = {nome, tel, nums, total: brl(nums.length * R.valorCota)};
   const hist = JSON.parse(localStorage.getItem("rifa_meus") || "[]");
-  hist.push({nums, total, data: new Date().toLocaleString("pt-BR")});
+  hist.push({nums, total: pedido.total, data: new Date().toLocaleString("pt-BR")});
   localStorage.setItem("rifa_meus", JSON.stringify(hist));
-  if (janela) janela.location.href = waUrl; else location.href = waUrl;
-  fechar("checkout"); limpar();
+  limpar();
+  $("chipsRes").innerHTML = nums.map(n => `<span>${n}</span>`).join("");
+  $("totalRes").textContent = pedido.total;
+  $("etapa1").style.display = "none"; $("etapa2").style.display = "";
+}
+
+// Etapa 2: abre o WhatsApp com a mensagem pronta para enviar o comprovante
+function enviarWhats(){
+  if (!pedido) return;
+  const msg = `Olá! Reservei números na *${R.titulo}*.\n\n👤 Nome: ${pedido.nome}\n📱 WhatsApp: ${pedido.tel}\n🎟️ Números (${pedido.nums.length}): ${pedido.nums.join(", ")}\n💰 Total: ${pedido.total}\n\nSegue o comprovante do PIX 👇`;
+  window.open(`https://wa.me/${R.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank");
+  fechar("checkout");
   if (R.grupoWhatsapp) $("obrigado").classList.add("show");
   else toast("Envie o comprovante no WhatsApp!");
 }
@@ -429,7 +445,7 @@ function abrirMeus(){
   $("meusLista").innerHTML = hist.length ? hist.map(h => {
     const st = h.nums.map(x => { const n = +x; return `<span style="background:${pagos.has(n) ? "var(--ok)" : "var(--amber)"}">${x}</span>`; }).join("");
     return `<div class="mine"><div class="muted">${h.data} • ${h.total}</div><div class="chips">${st}</div></div>`;
-  }).join("") + `<p class="muted">🟢 pago &nbsp; 🟡 aguardando confirmação</p>` + (R.grupoWhatsapp ? `<a class="btn full" href="${R.grupoWhatsapp}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;background:#25d366;color:#fff;margin-top:8px">👥 Grupo dos participantes</a>` : "") : `<p class="muted">Nenhuma participação ainda.</p>`;
+  }).join("") + `<p class="muted">🟢 pago &nbsp; 🟡 aguardando confirmação</p>` + `<div class="pix"><div class="muted">Ainda não pagou? PIX:</div><b>${R.chavePix}</b><div class="muted">Envie o comprovante para o WhatsApp da rifa.</div></div>` + (R.grupoWhatsapp ? `<a class="btn full" href="${R.grupoWhatsapp}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;background:#25d366;color:#fff;margin-top:8px">👥 Grupo dos participantes</a>` : "") : `<p class="muted">Nenhuma participação ainda.</p>`;
   $("meus").classList.add("show");
 }
 
